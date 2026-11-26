@@ -1,0 +1,10 @@
+{
+  "name": "episi-assistant-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST de EPISI Assistant para orientación administrativa y académica de la UNS, integrada con Dify y Gemini.",
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": { "dev": "node --env-file-if-exists=.env --watch dev.js", "start": "node --env-file-if-exists=.env dev.js", "test": "node --test", "test:unit": "node --test test/core.test.js", "check": "node scripts/check.js" },
+  "dependencies": { "express": "^5.1.0" }
+}
