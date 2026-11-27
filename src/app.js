@@ -12,6 +12,12 @@ const body=r=>{if(!r.body||typeof r.body!=='object'||Array.isArray(r.body))fail(
 const one=async(db,sql,p)=> (await db.query(sql,p)).rows[0];
 export function createApp({db,c,dify=createDifyClient(c)}){
  const app=express(), api=express.Router(); app.disable('x-powered-by');
+ // Accept browser requests from every origin; protected routes still require authentication.
+ app.use((req,res,next)=>{
+  res.set({'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET, HEAD, POST, PATCH, DELETE, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type, X-EPISI-Session','Access-Control-Expose-Headers':'X-Request-Id','Cache-Control':'no-store'});
+  if(req.method==='OPTIONS')return res.sendStatus(204);
+  next();
+ });
  app.use((req,res,next)=>{req.requestId=randomUUID();res.set({'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Request-Id':req.requestId});next();});
  const ok=(res,data,status=200)=>res.status(status).json({success:true,data});
  app.get('/',(req,res)=>ok(res,{name:'EPISI Assistant API',version:'2.0.0'}));
