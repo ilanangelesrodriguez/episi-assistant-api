@@ -1,6 +1,7 @@
 import express from 'express';
 import {randomUUID} from 'node:crypto';
-import {tx} from './db.js';
+import {tx,pool} from './db.js';
+import {config} from './config.js';
 import {createDifyClient} from './dify.js';
 import {ApiError,fail,hashToken,newToken,equal,uuid,password,hashPassword,verifyPassword,email,name,publicUser,count,day,minute} from './security.js';
 const userColumns='id,name,email,role,active,must_change_password,created_at';
@@ -51,4 +52,11 @@ export function createApp({db,c,dify=createDifyClient(c)}){
  app.use((req,res)=>res.status(404).json({success:false,error:{code:'NOT_FOUND',message:'Ruta no encontrada.'}}));
  app.use((e,req,res,next)=>{if(res.headersSent)return next(e);if(e.code==='23505')e=new ApiError(409,'DUPLICATE','Ya existe un registro con esos datos.');else if(e.type==='entity.parse.failed')e=new ApiError(400,'INVALID_JSON','JSON inválido.');else if(e.type==='entity.too.large')e=new ApiError(413,'TOO_LARGE','Solicitud demasiado grande.');if(!(e instanceof ApiError)){console.error({requestId:req.requestId,code:e.code||'INTERNAL'});e=new ApiError(500,'INTERNAL','Error interno.');}res.status(e.status).json({success:false,error:{code:e.code,message:e.message},requestId:req.requestId});});
  return app;
+}
+
+// Vercel imports this module directly; initialize once on the first request.
+let vercelApp;
+export default function handler(req,res,next){
+ vercelApp ??= createApp({db:pool(),c:config()});
+ return vercelApp(req,res,next);
 }
